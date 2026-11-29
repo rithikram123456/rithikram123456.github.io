@@ -21,7 +21,7 @@ footer{padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px
 /* GitHub Pages hosts static files only. Set API_URL to your secure backend.
    Do not put private API keys in this public file.
    Backend request: POST {messages:[{role,content}]}; response: {reply:"..."} */
-const API_URL = "https://YOUR-TUNNEL-ADDRESS.trycloudflare.com/chat";
+const API_URL = "https://something-random.trycloudflare.com/chat";
 const messages=[],chat=document.getElementById("chat"),list=document.getElementById("messages"),input=document.getElementById("prompt"),send=document.getElementById("send");
 let busy=false;
 function addMessage(text,role){document.getElementById("welcome")?.remove();const row=document.createElement("div");row.className="msg "+role;const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"Y":"R";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;row.append(av,bubble);list.append(row);chat.scrollTop=chat.scrollHeight;return bubble}
