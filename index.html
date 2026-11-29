@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>Rithik AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0d12;color:#f7f8fb;font:16px/1.5 system-ui,-apple-system,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #292f3c;background:#10131a}.logo{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#7659f5,#19c6a2);font-weight:800;font-size:22px}.brand{font-weight:750;font-size:19px}.status{font-size:12px;color:#9aa3b5}button{cursor:pointer}#newchat{margin-left:auto;background:#222735;border:1px solid #343b4a;color:white;border-radius:10px;padding:9px 12px}
+main{flex:1;overflow:auto;padding:20px 14px}#welcome{text-align:center;max-width:520px;margin:60px auto 28px}#welcome h1{font-size:clamp(28px,6vw,40px);margin:0 0 8px}#welcome p{color:#9aa3b5;margin:8px 0}#messages{max-width:850px;margin:auto}.msg{display:flex;align-items:flex-start;gap:10px;margin:16px 0}.avatar{flex:0 0 32px;height:32px;border-radius:11px;display:grid;place-items:center;background:#252b39;font-weight:700}.msg.user .avatar{background:#5541bc}.bubble{min-width:0;max-width:calc(100% - 42px);padding:11px 14px;border-radius:14px;background:#171c27;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user .bubble{background:#25213b}
+footer{padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #202530;background:#0b0d12}form{max-width:850px;margin:auto;display:flex;gap:8px;align-items:flex-end;padding:8px;border:1px solid #343b4a;border-radius:16px;background:#151923}textarea{flex:1;min-width:0;resize:none;max-height:140px;min-height:42px;border:0;outline:0;background:transparent;color:white;font:inherit;padding:9px}#send{border:0;border-radius:12px;background:#7659f5;color:white;font-weight:650;padding:11px 17px;min-height:42px}#send:disabled{opacity:.55}.hint{text-align:center;color:#737d90;font-size:11px;margin:8px auto 0}
+@media(max-width:600px){header{padding:10px 12px;gap:9px}.logo{width:37px;height:37px;border-radius:12px;font-size:20px}.brand{font-size:17px}#newchat{padding:8px 10px;font-size:13px}main{padding:12px 10px}#welcome{margin:38px auto 22px}.msg{gap:8px;margin:13px 0}.avatar{flex-basis:29px;height:29px;border-radius:10px;font-size:13px}.bubble{max-width:calc(100% - 37px);padding:10px 12px;font-size:15px}footer{padding:9px 9px calc(9px + env(safe-area-inset-bottom))}form{gap:6px;padding:6px;border-radius:14px}textarea{font-size:16px;padding:8px}#send{padding:10px 13px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="logo">R</div><div><div class="brand">Rithik AI</div><div class="status">Personal AI assistant</div></div><button id="newchat" type="button">New chat</button></header>
+<main id="chat"><section id="welcome"><h1>Welcome to Rithik AI</h1><p>Your own AI assistant.</p><p>What would you like to ask?</p></section><div id="messages"></div></main>
+<footer><form id="form"><textarea id="prompt" rows="1" placeholder="Message Rithik AI..." aria-label="Message Rithik AI"></textarea><button id="send" type="submit">Send</button></form><div class="hint">AI replies need a secure online backend connected to your model.</div></footer>
+<script>
+/* GitHub Pages hosts static files only. Set API_URL to your secure backend.
+   Do not put private API keys in this public file.
+   Backend request: POST {messages:[{role,content}]}; response: {reply:"..."} */
+const API_URL="";
+const messages=[],chat=document.getElementById("chat"),list=document.getElementById("messages"),input=document.getElementById("prompt"),send=document.getElementById("send");
+let busy=false;
+function addMessage(text,role){document.getElementById("welcome")?.remove();const row=document.createElement("div");row.className="msg "+role;const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"Y":"R";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;row.append(av,bubble);list.append(row);chat.scrollTop=chat.scrollHeight;return bubble}
+document.getElementById("form").addEventListener("submit",async e=>{e.preventDefault();const text=input.value.trim();if(!text||busy)return;busy=true;send.disabled=true;input.value="";input.style.height="42px";addMessage(text,"user");messages.push({role:"user",content:text});if(!API_URL){addMessage("The GitHub Pages website is ready, but AI responses are not connected yet. GitHub Pages cannot run your Python/Ollama server. A secure online backend is needed to connect Rithik AI.","assistant");busy=false;send.disabled=false;return}const reply=addMessage("Thinking...","assistant");try{const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});const data=await res.json();if(!res.ok)throw Error(data.error||"Request failed");reply.textContent=data.reply;messages.push({role:"assistant",content:data.reply})}catch(err){reply.textContent="Could not reach Rithik AI: "+err.message}finally{busy=false;send.disabled=false;input.focus();chat.scrollTop=chat.scrollHeight}});
+document.getElementById("newchat").addEventListener("click",()=>{messages.length=0;list.innerHTML="";if(!document.getElementById("welcome")){const s=document.createElement("section");s.id="welcome";s.innerHTML="<h1>Welcome to Rithik AI</h1><p>Your own AI assistant.</p><p>What would you like to ask?</p>";chat.insertBefore(s,list)}});
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();document.getElementById("form").requestSubmit()}});
+input.addEventListener("input",()=>{input.style.height="42px";input.style.height=Math.min(input.scrollHeight,140)+"px"});
+</script>
+</body>
+</html>
